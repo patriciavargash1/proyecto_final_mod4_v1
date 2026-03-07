@@ -4,7 +4,7 @@ import env from "./config/env.js";
 import { sequelize } from "./database/database.js";
 
 async function main(){
-    await sequelize.sync({ force: false});
+    await sequelize.sync({ force: true});
     const port = env.port;
     app.listen(port);
     logger.info('Server on port: '+ port);

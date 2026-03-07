@@ -118,16 +118,19 @@ const activateInactivate = async (req,res)=>{
 
 const paginacion = async (req, res) => {
 
-    const page = Math.max(1, parseInt(req.query.page));    // Página actual
+    const page = Math.max(1, parseInt(req.query.page)) || 1;    // Página actual
     const limit = parseInt(req.query.limit) || 10; // Elementos por página
     const username = req.query.search;
     const orderBy = req.query.orderBy;
-    const orderDir = req.query.orderDir;
+    const { orderDir = 'DESC' } = req.query;
 
     const offset = (page - 1) * limit;             // Cálculo del salto
 
     try {   
         const where = {};
+        const columPermitidas = ['id', 'username', 'status'];
+        const targetColumn = columPermitidas.includes(orderBy) ? orderBy : 'id';
+        const targetOrder = orderDir.toUpperCase() === 'DESC' ? 'DESC' : 'ASC';
         if (username) {
             where.username = { [Op.iLike]: `%${username}%` }; // iLike es case-insensitive en Postgres
         }
@@ -137,7 +140,7 @@ const paginacion = async (req, res) => {
             where,
             limit: parseInt(limit),
             offset: offset,
-            order: [[orderBy, orderDir]]
+            order: [[targetColumn, targetOrder]]
         });
 
         return res.json({
@@ -152,6 +155,28 @@ const paginacion = async (req, res) => {
         return res.status(500).json({ message: error.message });
     }
 };
+
+const getTasks =  async(req,res)=>{
+    const { id } = req.params;
+
+    try {
+        const user = await User.findOne({
+        attributes: ['username'],            
+            include: [
+                {model: Task,
+                    attributes: ['name','done'],
+                },
+            ],
+            where: {id},
+        });
+
+        return res.json(user);
+    } catch (error) {
+        logger.error(error);
+        return res.status(500).json({ message: error.message });
+    }
+};
+
 export default {
     create,
     get,
@@ -160,4 +185,5 @@ export default {
     eliminar,
     activateInactivate,
     paginacion,
+    getTasks,
 };

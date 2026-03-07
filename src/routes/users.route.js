@@ -22,4 +22,8 @@ router
 .delete(autenticateToken,userController.eliminar)
 .patch(autenticateToken,userController.activateInactivate);
 
+router
+.route('/:id/tasks')
+.get(autenticateToken,userController.getTasks);
+
 export default router;
