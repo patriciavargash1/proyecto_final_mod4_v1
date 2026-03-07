@@ -6,6 +6,7 @@ const env = {
     db_password: process.env.DB_PASSWORD,
     db_database: process.env.DB_DATABASE,
     db_dialect: process.env.DB_DIALECT,
+    db_use_ssl: process.env.DB_USE_SSL,
 
     bcript_salt_rounds: +process.env.BCRIPT_SALT_ROUNDS,
 
